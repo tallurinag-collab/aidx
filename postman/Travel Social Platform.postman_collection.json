@@ -1,0 +1,160 @@
+{
+  "info": {
+    "_postman_id": "0b24b2e0-5fb3-4c1e-9b6f-f77e97a9de4a",
+    "name": "Travel Social Platform API",
+    "description": "Postman requests and response tests for the Spring Boot travel orders API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"travelerName\": \"Avery Morgan\",\n  \"email\": \"avery@example.com\",\n  \"tripTitle\": \"Kyoto spring break\",\n  \"destination\": \"Kyoto, Japan\",\n  \"startDate\": \"2027-04-10\",\n  \"endDate\": \"2027-04-17\",\n  \"travelerCount\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/orders",
+            "description": "Creates an in-memory travel order. A successful response stores its ID in the collection variable for Get order."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Order is created with 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response contains a valid order', function () {",
+                  "  const order = pm.response.json();",
+                  "  pm.expect(order.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(order.status).to.eql('RECEIVED');",
+                  "  pm.expect(order.travelerName).to.eql('Avery Morgan');",
+                  "  pm.expect(order.email).to.eql('avery@example.com');",
+                  "  pm.expect(order.tripTitle).to.eql('Kyoto spring break');",
+                  "  pm.expect(order.destination).to.eql('Kyoto, Japan');",
+                  "  pm.expect(order.travelerCount).to.eql(2);",
+                  "  pm.collectionVariables.set('orderId', order.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get order",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders/{{orderId}}",
+            "description": "Run after Create order in the same app instance; orders are held in memory."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Order lookup succeeds', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returned order matches the requested ID', function () {",
+                  "  const order = pm.response.json();",
+                  "  pm.expect(order.id).to.eql(pm.collectionVariables.get('orderId'));",
+                  "  pm.expect(order.status).to.eql('RECEIVED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid dates",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"travelerName\": \"Avery Morgan\",\n  \"email\": \"avery@example.com\",\n  \"tripTitle\": \"Kyoto spring break\",\n  \"destination\": \"Kyoto, Japan\",\n  \"startDate\": \"2027-04-17\",\n  \"endDate\": \"2027-04-10\",\n  \"travelerCount\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/orders",
+            "description": "Checks that the API rejects a return date earlier than the departure date."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid travel dates return 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Return 404 for unknown order",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders/00000000-0000-0000-0000-000000000000",
+            "description": "Checks the not-found response for a valid UUID that was not created by this app instance."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unknown order returns 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check API health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/health",
+            "description": "Spring Boot Actuator health endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health endpoint returns 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Health status is UP', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('UP');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
