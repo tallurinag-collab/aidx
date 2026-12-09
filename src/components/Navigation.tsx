@@ -1,8 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signInOpen, setSignInOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    if (!signInOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSignInOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [signInOpen]);
 
   return (
     <header className="site-header" id="top">
@@ -26,9 +36,26 @@ export default function Navigation() {
           <a href="#platform" onClick={closeMenu}>Platform</a>
           <a href="#approach" onClick={closeMenu}>Our approach</a>
           <a href="#about" onClick={closeMenu}>About</a>
+          <button className="nav-signin" type="button" onClick={() => { closeMenu(); setSignInOpen(true); }}>Sign in</button>
           <a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <span aria-hidden="true">&#8599;</span></a>
         </nav>
       </div>
+      {signInOpen && (
+        <div className="signin-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSignInOpen(false); }}>
+          <section className="signin-dialog" role="dialog" aria-modal="true" aria-labelledby="signin-title">
+            <button className="signin-close" type="button" aria-label="Close sign in" onClick={() => setSignInOpen(false)}>&times;</button>
+            <p className="eyebrow">Welcome back</p>
+            <h2 id="signin-title">Sign in to AIDX</h2>
+            <form onSubmit={(event) => event.preventDefault()}>
+              <label htmlFor="signin-username">Username</label>
+              <input id="signin-username" name="username" autoComplete="username" required />
+              <label htmlFor="signin-password">Password</label>
+              <input id="signin-password" name="password" type="password" autoComplete="current-password" required />
+              <button className="button button-primary signin-submit" type="submit">Sign in</button>
+            </form>
+          </section>
+        </div>
+      )}
     </header>
   );
 }

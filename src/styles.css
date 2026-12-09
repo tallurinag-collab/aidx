@@ -33,9 +33,21 @@ a:focus-visible, button:focus-visible { outline: 3px solid #9a8af2; outline-offs
 .primary-nav { display: flex; align-items: center; gap: 37px; color: #666b7f; font-size: 13px; font-weight: 600; }
 .primary-nav a { transition: color .2s ease; }
 .primary-nav a:hover { color: var(--purple); }
+.primary-nav .nav-signin { padding: 10px 0; border: 0; color: #666b7f; background: transparent; font: inherit; cursor: pointer; }
+.primary-nav .nav-signin:hover { color: var(--purple); }
 .primary-nav .nav-cta { display: inline-flex; align-items: center; gap: 13px; padding: 12px 17px; border: 1px solid #dedbed; border-radius: 9px; color: var(--ink); background: #fff; }
 .nav-cta span { color: var(--purple); font-size: 16px; }
 .menu-toggle { display: none; }
+
+.signin-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(28,27,48,.48); backdrop-filter: blur(4px); }
+.signin-dialog { position: relative; width: min(100%, 420px); padding: 35px; border: 1px solid #eeedf5; border-radius: 16px; background: #fff; box-shadow: 0 24px 70px rgba(28,27,48,.2); }
+.signin-close { position: absolute; top: 13px; right: 15px; width: 34px; height: 34px; border: 0; border-radius: 8px; color: #777b8d; background: #f6f5fa; font-size: 24px; line-height: 1; cursor: pointer; }
+.signin-dialog h2 { margin: 8px 0 25px; color: var(--ink); font-size: 27px; letter-spacing: -.05em; }
+.signin-dialog form { display: grid; gap: 10px; }
+.signin-dialog label { margin-top: 5px; color: #555a70; font-size: 12px; font-weight: 700; }
+.signin-dialog input { width: 100%; height: 46px; padding: 0 12px; border: 1px solid #dedfea; border-radius: 8px; color: var(--ink); background: #fff; font: inherit; }
+.signin-dialog input:focus { border-color: #9384dc; outline: 3px solid #eeeaff; }
+.signin-submit { width: 100%; margin-top: 12px; border: 0; cursor: pointer; }
 
 .hero { min-height: 620px; display: grid; grid-template-columns: .94fr 1.06fr; align-items: center; gap: 38px; padding-block: 72px 84px; }
 .hero-copy { position: relative; z-index: 1; padding-bottom: 4px; }
@@ -169,6 +181,7 @@ h1, h2, h3 { font-family: var(--font-display); }
   .primary-nav { position: absolute; top: 69px; right: 0; left: 0; display: none; align-items: stretch; gap: 0; padding: 8px 18px 17px; border-bottom: 1px solid #e8eaf1; background: #fff; box-shadow: 0 15px 22px rgba(40,37,70,.06); }
   .primary-nav.is-open { display: flex; flex-direction: column; }
   .primary-nav > a { padding: 13px 4px; }
+  .primary-nav .nav-signin { padding: 13px 4px; text-align: left; }
   .primary-nav .nav-cta { justify-content: space-between; margin-top: 5px; padding: 12px; }
   .hero { padding-block: 56px 44px; }
   .hero h1 { margin-top: 18px; font-size: clamp(45px, 12vw, 61px); }
